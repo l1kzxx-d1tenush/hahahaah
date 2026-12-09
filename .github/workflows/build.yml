@@ -1,0 +1,23 @@
+name: build-MCAutoClick
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  dylib:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build MCAutoClick.dylib
+        run: sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MCAutoClick-dylib
+          path: build/MCAutoClick.dylib
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Click-timing and identity-check tests
+        run: |
+          cd tests
+          g++ -std=c++17 -O1 -Wall -Wextra -I.. mca_core_test.cpp ../MCACore.cpp -o /tmp/mct && /tmp/mct
